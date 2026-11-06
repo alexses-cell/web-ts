@@ -1,7 +1,7 @@
 import type { Note } from "../types"
 import { useParams } from "react-router"
-import { mapNoteFromDTO } from "../utils"
 import { useQuery } from "@tanstack/react-query"
+import { fetchNote } from "../api"
 
 const localeRu= new Intl.Locale("ru-RU")
 
@@ -9,17 +9,9 @@ export default function NotePage() {
   const { id } = useParams()
   const { isLoading, error, data:note } = useQuery<Note>({
     queryKey: ["note", id],
-    queryFn: ({ signal }) =>
-    new Promise((resolve) =>
-      setTimeout(resolve, 3000)
-    ).then(() =>
-      fetch(`http://localhost:3000/notes/${id}`, {
-        signal,
-      })
-        .then((res) => res.json())
-        .then(mapNoteFromDTO)
-    ),
+    queryFn: ({ signal }) => fetchNote({signal,id:id!}),
   staleTime: 1000 * 60 * 5,
+  enabled: !!id,
   })
 
 
