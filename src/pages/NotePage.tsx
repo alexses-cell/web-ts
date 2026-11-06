@@ -1,61 +1,26 @@
-import { useEffect, useState } from "react"
-import type { Note,NoteDTO } from "../types"
+import type { Note } from "../types"
 import { useParams } from "react-router"
 import { mapNoteFromDTO } from "../utils"
+import { useQuery } from "@tanstack/react-query"
 
 const localeRu= new Intl.Locale("ru-RU")
 
 export default function NotePage() {
   const { id } = useParams()
-  const [note, setNote] = useState<Note | null>(null)
-  const [isLoading, setIsLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
-
-useEffect(() => {
-    const abortController = new AbortController()
-  setIsLoading(true)
-  setError(null)
-  ;(async () => {
-    await new Promise((resolve) =>
-        setTimeout(resolve, 3000)
-)
-    try {
-      for (let i = 0; i < 3; i++) {
-        try {
-          const res = await fetch(
-            `http://localhost:3000/notes/${id}`,
-            {signal:abortController.signal}
-          )
-          const data: NoteDTO = await res.json()
-          console.log("note fetched",data)
-          setNote(mapNoteFromDTO(data))
-          setError(null)
-          return
-        } catch (err) {
-          if (i === 2) {
-            throw err
-          }
-        }
-      }
-    } catch (err: any) {
-      if (err?.name === "AbortError") {
-        return
-      }
-      console.error(err) // TODO: отправить ошибку на сервер
-      setError(
-        "Failed to load note, please try again later"
-      )
-    } finally {
-      setIsLoading(false)
-    }
-  })()
-return () => {
-  console.log("aborting fetch")
-  abortController.abort()
-}
-}, [id])
-
-
+  const { isLoading, error, data:note } = useQuery<Note>({
+    queryKey: ["note", id],
+    queryFn: ({ signal }) =>
+    new Promise((resolve) =>
+      setTimeout(resolve, 3000)
+    ).then(() =>
+      fetch(`http://localhost:3000/notes/${id}`, {
+        signal,
+      })
+        .then((res) => res.json())
+        .then(mapNoteFromDTO)
+    ),
+  staleTime: 1000 * 60 * 5,
+  })
 
 
 if (isLoading)
@@ -64,7 +29,7 @@ if (isLoading)
 if (error)
   return (
     <div className="text-center text-red-500">
-      {error}
+      {error.message}
     </div>
   )
 

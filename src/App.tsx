@@ -6,6 +6,7 @@ import NotesPage from "./pages/NotesPage"
 import Layout from "./pages/Layout.tsx"
 import CreateNotePage from "./pages/CreateNotePage"
 import NotePage from "./pages/NotePage"
+import NotePageOld from "./pages/NotePageOld"
 
 // import { AuthProvider } from "./hooks/useAuthContext.tsx"
 // import CreateNotePage from "./pages/CreateNotePage.tsx"
@@ -13,9 +14,9 @@ import NotePage from "./pages/NotePage"
 // import NotePage from "./pages/NotePage.tsx"
 // import ChangeNotePage from "./pages/ChangeNotePage.tsx"
 // import NotFoundPage from "./pages/NotFoundPage.tsx"
-// import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
+  import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 // import { ReactQueryDevtools } from "@tanstack/react-query-devtools"
-// const queryClient = new QueryClient()
+  const queryClient = new QueryClient()
 
 const router = createBrowserRouter([
   {
@@ -43,6 +44,10 @@ const router = createBrowserRouter([
       {
         path:"/notes/:id",
         element: <NotePage/>,
+      },
+      {
+        path:"/notes/old/:id",
+        element: <NotePageOld/>,
       },
     ],
   },
@@ -84,12 +89,12 @@ const router = createBrowserRouter([
 
 export default function App() {
   return (
-    // <QueryClientProvider client={queryClient}>
+     <QueryClientProvider client={queryClient}>
       <AuthProvider>
         <RouterProvider router={router} />
       </AuthProvider>
-      //<ReactQueryDevtools initialIsOpen={false}></ReactQueryDevtools>
-    //</QueryClientProvider>
+      {/* <ReactQueryDevtools initialIsOpen={false}></ReactQueryDevtools> */}
+    </QueryClientProvider>
   )
 }
 

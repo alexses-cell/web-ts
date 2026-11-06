@@ -46,7 +46,7 @@
     {
       "authorId": "xx1",
       "title": "My favorite long note",
-      "content": "{\n \\r     \"id\": \"2\",\n      \"authorId\": \"xx1\",\n      \"title\": \"Note 2\",\n      \"content\": \"Content 2\",\n      \"createdAt\": \"2026-09-24T19:13:28.556Z\",\n      \"hidden\": true,\n      \"tags\": [\n        \"tag2\",\n        \"tag3\"\n      ]\n    },",
+      "content": "{\n      \"id\": \"2\",\n      \"authorId\": \"xx1\",\n      \"title\": \"Note 2\",\n      \"content\": \"Content 2\",\n      \"createdAt\": \"2026-09-24T19:13:28.556Z\",\n      \"hidden\": true,\n      \"tags\": [\n        \"tag2\",\n        \"tag3\"\n      ]\n    },",
       "createdAt": "2026-11-20T16:31:02.707Z",
       "hidden": false,
       "tags": [

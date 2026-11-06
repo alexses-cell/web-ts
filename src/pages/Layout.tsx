@@ -12,7 +12,7 @@ export default function Layout() {
     <>
       <header className="bg-gray-100 p-4 md:p-8 lg:p-12 flex items-center justify-between">
         <div>
-          <Link className="text-lg font-bold" to="/">
+          <Link className="text-lg font-bold" to="/notes">
             Notes
           </Link>
         </div>
