@@ -1,7 +1,7 @@
 import type { NoteDTO, NoteFilters } from "./types"
 import { mapNoteFromDTO } from "./utils"
 
-const API_URL = import.meta.env.VITE_API_URL
+export const API_URL = import.meta.env.VITE_API_URL
 
 
 interface NotesResponsePaginated {
@@ -54,7 +54,7 @@ export const fetchNote = async ({
   })
   return mapNoteFromDTO(data)
 }
- 
+
 async function get<T>(
   url: string,
   { signal }: { signal?: AbortSignal } = {}

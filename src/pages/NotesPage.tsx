@@ -5,6 +5,7 @@ import NoteFilterForm from "../components/NoteFilterForm"
 import { useAuthStore } from "../stores/auth.state" 
 import NotesList from "../components/NotesList"
 import { useQueryClient } from "@tanstack/react-query"
+import { API_URL } from "../api"
 
 
 export default function NotesPage() {
@@ -26,10 +27,9 @@ export default function NotesPage() {
   }
 
   const handleDeleteNote = (id: string) => {
-    fetch(`http://localhost:3000/notes/${id}`, {
+    fetch(`${API_URL}/notes/${id}`, {
       method: "DELETE",
     }).then(() => {
-      // Сообщаем React Query, что нужно перекачать бесконечный список заново
       queryClient.invalidateQueries({ queryKey: ["notes"] })
     })
   }

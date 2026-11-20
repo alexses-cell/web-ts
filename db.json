@@ -1,15 +1,20 @@
 {
   "users": [
     {
-      "id": "xx1",
-      "email": "admin@email.com",
-      "password": "admin"
+      "email": "sav@email.com",
+      "password": "1234560",
+      "id": "4ibxkq28NAY"
+    },
+    {
+      "email": "sar@email.com",
+      "password": "123456789",
+      "id": "htFgg5c32bU"
     }
   ],
   "notes": [
     {
       "id": "1",
-      "authorId": "xx1",
+      "authorId": "4ibxkq28NAY",
       "title": "Note",
       "content": "Content 1",
       "createdAt": "2026-09-23T19:13:28.556Z",
@@ -21,7 +26,7 @@
     },
     {
       "id": "2",
-      "authorId": "xx1",
+      "authorId": "4ibxkq28NAY",
       "title": "Note 2",
       "content": "Content 2",
       "createdAt": "2026-09-24T19:13:28.556Z",
@@ -44,7 +49,7 @@
       ]
     },
     {
-      "authorId": "xx1",
+      "authorId": "4ibxkq28NAY",
       "title": "My favorite long note",
       "content": "{\n      \"id\": \"2\",\n      \"authorId\": \"xx1\",\n      \"title\": \"Note 2\",\n      \"content\": \"Content 2\",\n      \"createdAt\": \"2026-09-24T19:13:28.556Z\",\n      \"hidden\": true,\n      \"tags\": [\n        \"tag2\",\n        \"tag3\"\n      ]\n    },",
       "createdAt": "2026-11-20T16:31:02.707Z",

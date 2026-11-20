@@ -1,98 +1,86 @@
-import { createBrowserRouter, Navigate,Link } from "react-router"
-import {RouterProvider } from "react-router/dom"
+import { createBrowserRouter, Link } from "react-router"
+import { RouterProvider } from "react-router/dom"
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import LoginPage from "./pages/LoginPage"
 import NotesPage from "./pages/NotesPage"
-import Layout from "./pages/Layout.tsx"
+import Layout from "./pages/Layout"
 import CreateNotePage from "./pages/CreateNotePage"
 import NotePage from "./pages/NotePage"
-import NotePageOld from "./pages/NotePageOld"
+import RegistrationPage from "./pages/RegistrationPage"
+import ErrorBoundary from "./pages/ErrorBoundary"
+import NotFoundPage from "./pages/NotFoundPage"
+import ChangeNotePage from "./pages/ChangeNotePage"
 
-// import { AuthProvider } from "./hooks/useAuthContext.tsx"
-// import CreateNotePage from "./pages/CreateNotePage.tsx"
-// import RegisterPage from "./pages/RegisterPage.tsx"
-// import NotePage from "./pages/NotePage.tsx"
-// import ChangeNotePage from "./pages/ChangeNotePage.tsx"
-// import NotFoundPage from "./pages/NotFoundPage.tsx"
-  import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
-// import { ReactQueryDevtools } from "@tanstack/react-query-devtools"
-  const queryClient = new QueryClient()
+const queryClient = new QueryClient()
 
 const router = createBrowserRouter([
   {
-    path: "/",
-    element: (<div>
-      <div>Home page</div>
-      <Link to="/Login">Login</Link></div>
-      ),
-  },
-  {
-    path: "/login",
-    element: <LoginPage />,
-  },
-  {
-    element: <Layout />,
+    errorElement: <ErrorBoundary />,
     children: [
       {
-        path: "/notes",
-        element: <NotesPage />,
+        path: "/",
+        element: (
+          <div className="min-h-screen flex flex-col items-center justify-center gap-7">
+            <h1 className="text-2xl font-semibold text-gray-800">Home page</h1>
+
+            <div className="flex gap-3">
+              <Link
+                to="/registration"
+                className="bg-gray-100 hover:bg-gray-200 active:bg-gray-300 px-4 py-2 rounded-md font-medium transition"
+              >
+                Registration
+              </Link>
+              <Link
+                to="/login"
+                className="bg-gray-100 hover:bg-gray-200 active:bg-gray-300 px-4 py-2 rounded-md font-medium transition"
+              >
+                Login
+              </Link>
+            </div>
+          </div>
+        ),
       },
       {
-        path:"/notes/new",
-        element: <CreateNotePage/>,
+        path: "/registration",
+        element: <RegistrationPage />,
       },
       {
-        path:"/notes/:id",
-        element: <NotePage/>,
+        path: "/login",
+        element: <LoginPage />,
       },
       {
-        path:"/notes/old/:id",
-        element: <NotePageOld/>,
+        element: <Layout />,
+        children: [
+          {
+            path: "/notes",
+            element: <NotesPage />,
+          },
+          {
+            path: "/notes/new",
+            element: <CreateNotePage />,
+          },
+          {
+            path: "/notes/:id",
+            element: <NotePage />,
+          },
+          {
+            path: "/notes/:id/change",
+            element: <ChangeNotePage />,
+          },
+        ],
+      },
+      {
+        path: "*",
+        element: <NotFoundPage />,
       },
     ],
   },
-  // {
-  //   path: "/register",
-  //   element: <RegisterPage />,
-  // },
-  // {
-  //   path: "/",
-  //   element: <Layout />,
-  //   children: [
-  //     {
-  //       path: "",
-  //       element: <Navigate to={"/notes"} />,
-  //     },
-  //     {
-  //       path: "/notes",
-  //       element: <NotesPage />,
-  //     },
-  //     {
-  //       path: "/notes/new",
-  //       element: <CreateNotePage />,
-  //     },
-  //     {
-  //       path: "/notes/:id",
-  //       element: <NotePage />,
-  //     },
-  //     {
-  //       path: "/notes/:id/change",
-  //       element: <ChangeNotePage />,
-  //     },
-  //   ],
-  // },
-  // {
-  //   path: "*",
-  //   element: <NotFoundPage />,
-  // },
 ])
 
 export default function App() {
   return (
-     <QueryClientProvider client={queryClient}>
-        <RouterProvider router={router} />
-      {/* <ReactQueryDevtools initialIsOpen={false}></ReactQueryDevtools> */}
+    <QueryClientProvider client={queryClient}>
+      <RouterProvider router={router} />
     </QueryClientProvider>
   )
 }
-
-

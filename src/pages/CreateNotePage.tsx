@@ -1,10 +1,11 @@
-import type { Note } from "../types"
 import {
   useForm,
   type SubmitHandler,
 } from "react-hook-form"
+import { useNavigate} from "react-router"
 import { useAuthStore } from "../stores/auth.state"
-import { useNavigate } from "react-router"
+import { API_URL,} from "../api"
+import type { Note } from "../types"
 
 
 type CreateNoteFormValues = {
@@ -41,7 +42,7 @@ export default function CreateNotePage() {
         .map((tag) => tag.trim())
         .filter((tag) => !!tag),
     } satisfies Omit<Note, "id">
-        fetch("http://localhost:3000/notes", {
+        fetch(`${API_URL}/notes`, {
             method: "POST",
             headers: {
                 "Content-Type": "application/json",
@@ -56,40 +57,40 @@ export default function CreateNotePage() {
 
   return (
     <form
-      className="flex flex-col gap-4 items-center"
+      className="w-full max-w-md mx-auto flex flex-col gap-4"
       onSubmit={handleSubmit(handleFormSubmit)}
     >
-      <div>
+      <div className="w-full">
         <input
-          className="bg-gray-100 p-2 rounded-md"
+          className="w-full bg-gray-100 px-3 py-2 rounded-md text-gray-800 focus:outline-none focus:ring-2 focus:ring-gray-300 transition"
           type="text"
           placeholder="Title"
           {...register("title", {
             validate: (value: string) => {
-              return value.trim().length > 0
-                ? true
-                : "Title is required"
+              return value.trim().length > 0 ? true : "Title is required"
             },
           })}
         />
         {errors.title && (
-          <p className="text-red-500">{errors.title.message}</p>
-        )}
-      </div>
-      <div>
-        <textarea
-          className="bg-gray-100 p-2 rounded-md"
-          placeholder="Content"
-          {...register("content")}
-        />
-        {errors.content && (
-          <p className="text-red-500">{errors.content.message}</p>
+          <p className="text-sm text-red-500 mt-1">{errors.title.message}</p>
         )}
       </div>
 
-      <div>
+      <div className="w-full">
+        <textarea
+          className="w-full bg-gray-100 px-3 py-2 rounded-md text-gray-800 focus:outline-none focus:ring-2 focus:ring-gray-300 transition"
+          placeholder="Content"
+          rows={6}
+          {...register("content")}
+        />
+        {errors.content && (
+          <p className="text-sm text-red-500 mt-1">{errors.content.message}</p>
+        )}
+      </div>
+
+      <div className="w-full">
         <input
-          className="bg-gray-100 p-2 rounded-md"
+          className="w-full bg-gray-100 px-3 py-2 rounded-md text-gray-800 focus:outline-none focus:ring-2 focus:ring-gray-300 transition"
           type="text"
           placeholder="Tags"
           {...register("tags", {
@@ -99,29 +100,26 @@ export default function CreateNotePage() {
                 .split(",")
                 .map((tag) => tag.trim())
                 .filter((tag) => !!tag)
-              return tags.length > 5
-                ? "You can only add 5 tags"
-                : true
+              return tags.length > 5 ? "You can only add 5 tags" : true
             },
           })}
         />
         {errors.tags && (
-          <p className="text-red-500">{errors.tags.message}</p>
+          <p className="text-sm text-red-500 mt-1">{errors.tags.message}</p>
         )}
       </div>
 
-      <div>
-        <label className="flex items-center gap-2">
-          <input type="checkbox" {...register("hidden")} />
-          Hidden
-        </label>
-      </div>
+      <label className="flex items-center gap-2 cursor-pointer self-start">
+        <input type="checkbox" {...register("hidden")} />
+        Hidden
+      </label>
+
       <button
-        className="bg-gray-100 p-2 rounded-md active:bg-gray-300 hover:bg-gray-200 disabled:opacity-20"
+        className="w-full bg-gray-100 py-2 rounded-md font-medium active:bg-gray-300 hover:bg-gray-200 disabled:opacity-20 cursor-pointer transition"
         type="submit"
         disabled={!isValid}
       >
-        Add note
+        Save note
       </button>
     </form>
   )
