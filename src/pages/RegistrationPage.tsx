@@ -1,7 +1,8 @@
 import { useForm } from "react-hook-form"
-import { useNavigate } from "react-router"
+import { Link, useNavigate } from "react-router"
+import { useMutation } from "@tanstack/react-query"
 import { useAuthStore } from "../stores/auth.state"
-import {API_URL} from "../api"
+import { registerUser } from "../api"
 
 type RegisterFormValues = {
   email: string
@@ -22,32 +23,21 @@ export default function RegisterPage() {
   mode: "onChange",
 })
 
-const handleRegister = ({ confirmPassword, ...userData }: RegisterFormValues) => {
-  fetch(`${API_URL}/users`)
-    .then((res) => res.json())
-    .then((users: { email: string }[]) => {
-      const isExists = users.some((u) => u.email === userData.email)
-
-      if (isExists) {
-        setError("email", {
-          message: "Пользователь с таким email уже существует",
-        })
-        return
-      }
-
-      return fetch(`${API_URL}/users`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(userData),
+const { mutate, isPending } = useMutation({
+    mutationFn: registerUser,
+    onSuccess: (newUser) => {
+      login(newUser)
+      navigate("/notes")
+    },
+    onError: (err: Error) => {
+      setError("email", {
+        message: err.message,
       })
-        .then((res) => res.json())
-        .then((newUser) => {
-          login(newUser)
-          navigate("/notes")
-        })
-    })
+    },
+  })
+
+const handleRegister = ({ confirmPassword, ...userData }: RegisterFormValues) => {
+  mutate(userData)
 }
 
 
@@ -115,12 +105,18 @@ const handleRegister = ({ confirmPassword, ...userData }: RegisterFormValues) =>
 
       <button
         type="submit"
-        disabled={!isValid}
+        disabled={!isValid || isPending}
         className="mt-2 bg-gray-800 text-white hover:bg-gray-700 active:bg-gray-900 disabled:opacity-40 disabled:pointer-events-none py-2 rounded-md font-medium cursor-pointer transition"
       >
-        Register
+        {isPending ? "Registering..." : "Register"}
       </button>
     </form>
+    <Link
+          to="/login"
+          className="text-sm text-gray-500 hover:text-gray-900 text-center transition"
+        >
+          Уже есть аккаунт? Войти
+        </Link>
   </div>
 </div>
   )

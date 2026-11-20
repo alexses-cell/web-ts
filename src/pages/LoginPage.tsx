@@ -1,7 +1,8 @@
 import { useForm } from "react-hook-form"
 import { Link,useNavigate } from "react-router"
+import { useMutation } from "@tanstack/react-query"
 import { useAuthStore} from "../stores/auth.state"
-import {API_URL} from "../api"
+import { loginUser } from "../api"
 
 type LoginFormValues = {
   email: string
@@ -24,23 +25,21 @@ export default function LoginPage() {
     mode: "onChange",
   })
 
-  const handleLogin = (data: LoginFormValues) => {
-  fetch(`${API_URL}/users`)
-    .then((res) => res.json())
-    .then((users: { id: string; email: string; password: string }[]) => {
-      const user = users.find(
-        (u) => u.email === data.email && String(u.password) === data.password
-      )
+  const { mutate, isPending } = useMutation({
+    mutationFn: loginUser,
+    onSuccess: (user) => {
+      login(user)
+      navigate("/notes")
+    },
+    onError: (err: Error) => {
+      setError("root", {
+        message: err.message,
+      })
+    },
+  })
 
-      if (user) {
-        login(user)
-        navigate("/notes")
-      } else {
-        setError("root", {
-        message: "Неверный email или пароль",
-        })
-      }
-    })
+  const handleLogin = (data: LoginFormValues) => {
+  mutate(data)
 }
 
 
@@ -86,10 +85,10 @@ export default function LoginPage() {
           )}
           <button
             type="submit"
-            disabled={!isValid}
+            disabled={!isValid || isPending}
             className="mt-2 bg-gray-800 text-white hover:bg-gray-700 active:bg-gray-900 disabled:opacity-40 disabled:pointer-events-none py-2 rounded-md font-medium cursor-pointer transition"
           >
-            Login
+            {isPending ? "Logging in..." : "Login"}
           </button>
         </form>
         <Link

@@ -10,6 +10,7 @@ import RegistrationPage from "./pages/RegistrationPage"
 import ErrorBoundary from "./pages/ErrorBoundary"
 import NotFoundPage from "./pages/NotFoundPage"
 import ChangeNotePage from "./pages/ChangeNotePage"
+import { ReactQueryDevtools } from "@tanstack/react-query-devtools"
 
 const queryClient = new QueryClient()
 
@@ -80,7 +81,8 @@ const router = createBrowserRouter([
 export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <RouterProvider router={router} />
-    </QueryClientProvider>
+  <RouterProvider router={router} />
+  <ReactQueryDevtools initialIsOpen={false} />
+</QueryClientProvider>
   )
 }

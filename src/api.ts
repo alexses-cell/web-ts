@@ -97,7 +97,44 @@ export const deleteNote = async (id: string): Promise<void> => {
   if (!response.ok) throw new Error("Failed to delete note")
 }
 
+export const loginUser = async ({
+  email,
+  password,
+}: {
+  email: string
+  password: string
+}): Promise<User> => {
+  const users = await get<User[]>("/users")
+  const user = users.find(
+    (u) => u.email === email && String(u.password) === password
+  )
+  if (!user) {
+    throw new Error("Неверный email или пароль")
+  }
+  return user
+}
 
+export const registerUser = async ({
+  email,
+  password,
+}: {
+  email: string
+  password: string
+}): Promise<User> => {
+  const users = await get<User[]>("/users")
+  const exists = users.some((u) => u.email === email)
+  if (exists) {
+    throw new Error("Пользователь с таким email уже существует")
+  }
+
+  const response = await fetch(`${API_URL}/users`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email, password }),
+  })
+  if (!response.ok) throw new Error("Ошибка при регистрации")
+  return response.json()
+}
 
 async function get<T>(
   url: string,
