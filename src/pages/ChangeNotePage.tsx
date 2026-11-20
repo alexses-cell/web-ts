@@ -1,7 +1,12 @@
 import { useForm, type SubmitHandler } from "react-hook-form"
 import { useNavigate, useParams } from "react-router"
-import { useQuery, useQueryClient } from "@tanstack/react-query"
-import { API_URL, fetchNote } from "../api"
+import {
+  useMutation,
+  useQuery,
+  useQueryClient,
+  type InfiniteData,
+} from "@tanstack/react-query"
+import { fetchNote, updateNote, type PaginatedNotes } from "../api"
 import type { Note } from "../types"
 
 type ChangeNoteFormValues = {
@@ -38,8 +43,58 @@ export default function ChangeNotePage() {
       : undefined,
   })
 
+  const { mutate, isPending } = useMutation({
+    mutationFn: updateNote,
+    onMutate: async (updatedData) => {
+      await queryClient.cancelQueries({ queryKey: ["notes"] })
+      await queryClient.cancelQueries({ queryKey: ["note", id] })
+
+      const previousNotes = queryClient.getQueriesData<
+        InfiniteData<PaginatedNotes>
+      >({ queryKey: ["notes"] })
+      const previousNote = queryClient.getQueryData<Note>(["note", id])
+
+      queryClient.setQueryData<Note>(["note", id], (old) =>
+        old ? { ...old, ...updatedData } : old
+      )
+
+      queryClient.setQueriesData<InfiniteData<PaginatedNotes>>(
+        { queryKey: ["notes"] },
+        (oldData) => {
+          if (!oldData) return oldData
+          return {
+            ...oldData,
+            pages: oldData.pages.map((page) => ({
+              ...page,
+              data: page.data.map((n) =>
+                n.id === updatedData.id ? { ...n, ...updatedData } : n
+              ),
+            })),
+          }
+        }
+      )
+
+      navigate("/notes")
+
+      return { previousNotes, previousNote }
+    },
+    onError: (_err, _updatedData, context) => {
+      if (context?.previousNote) {
+        queryClient.setQueryData(["note", id], context.previousNote)
+      }
+      context?.previousNotes.forEach(([queryKey, data]) => {
+        queryClient.setQueryData(queryKey, data)
+      })
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: ["notes"] })
+      queryClient.invalidateQueries({ queryKey: ["note", id] })
+    },
+  })
+
   const handleFormSubmit: SubmitHandler<ChangeNoteFormValues> = (data) => {
-    const updatedNote = {
+    mutate({
+      id: id!,
       title: data.title.trim(),
       content: data.content.trim(),
       hidden: data.hidden,
@@ -47,20 +102,8 @@ export default function ChangeNotePage() {
         .split(",")
         .map((tag) => tag.trim())
         .filter((tag) => !!tag),
-    }
-
-    fetch(`${API_URL}/notes/${id}`, {
-      method: "PATCH",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(updatedNote),
-    }).then(() => {
-      queryClient.invalidateQueries({ queryKey: ["notes"] })
-      queryClient.invalidateQueries({ queryKey: ["note", id] })
-      navigate("/notes")
-    })
-  }
+  })
+}
 
   if (isLoading) return <div className="text-center">Loading...</div>
 
@@ -131,7 +174,7 @@ export default function ChangeNotePage() {
       <button
         className="w-full bg-gray-100 py-2 rounded-md font-medium active:bg-gray-300 hover:bg-gray-200 disabled:opacity-20 cursor-pointer transition"
         type="submit"
-        disabled={!isValid}
+        disabled={!isValid || isPending}
       >
         Save note
       </button>

@@ -4,8 +4,12 @@ import {useState} from "react"
 import NoteFilterForm from "../components/NoteFilterForm"
 import { useAuthStore } from "../stores/auth.state" 
 import NotesList from "../components/NotesList"
-import { useQueryClient } from "@tanstack/react-query"
-import { API_URL } from "../api"
+import {
+  useMutation,
+  useQueryClient,
+  type InfiniteData,
+} from "@tanstack/react-query"
+import { deleteNote, type PaginatedNotes } from "../api"
 
 
 export default function NotesPage() {
@@ -26,13 +30,40 @@ export default function NotesPage() {
     setFilters((prev) => ({ ...prev, [filter]: fn }))
   }
 
-  const handleDeleteNote = (id: string) => {
-    fetch(`${API_URL}/notes/${id}`, {
-      method: "DELETE",
-    }).then(() => {
+  const { mutate: handleDeleteNote } = useMutation({
+    mutationFn: deleteNote,
+    onMutate: async (deletedId) => {
+      await queryClient.cancelQueries({ queryKey: ["notes"] })
+
+      const previousNotes = queryClient.getQueriesData<
+        InfiniteData<PaginatedNotes>
+      >({ queryKey: ["notes"] })
+
+      queryClient.setQueriesData<InfiniteData<PaginatedNotes>>(
+        { queryKey: ["notes"] },
+        (oldData) => {
+          if (!oldData) return oldData
+          return {
+            ...oldData,
+            pages: oldData.pages.map((page) => ({
+              ...page,
+              data: page.data.filter((note) => note.id !== deletedId),
+            })),
+          }
+        }
+      )
+
+      return { previousNotes }
+    },
+    onError: (_err, _deletedId, context) => {
+      context?.previousNotes.forEach(([queryKey, data]) => {
+        queryClient.setQueryData(queryKey, data)
+      })
+    },
+    onSettled: () => {
       queryClient.invalidateQueries({ queryKey: ["notes"] })
-    })
-  }
+    },
+  })
 
 
 

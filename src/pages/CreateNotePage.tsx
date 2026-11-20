@@ -4,7 +4,12 @@ import {
 } from "react-hook-form"
 import { useNavigate} from "react-router"
 import { useAuthStore } from "../stores/auth.state"
-import { API_URL,} from "../api"
+import {
+  useMutation,
+  useQueryClient,
+  type InfiniteData,
+} from "@tanstack/react-query"
+import { createNote, type PaginatedNotes } from "../api"
 import type { Note } from "../types"
 
 
@@ -18,6 +23,7 @@ type CreateNoteFormValues = {
 export default function CreateNotePage() {
   const user = useAuthStore(s => s.user)
   const navigate = useNavigate()
+  const queryClient = useQueryClient()
   
   const { 
     register,
@@ -28,10 +34,54 @@ export default function CreateNotePage() {
     mode: "onBlur",
   })
 
+  const { mutate, isPending } = useMutation({
+    mutationFn: createNote,
+    onMutate: async (newNote) => {
+      await queryClient.cancelQueries({ queryKey: ["notes"] })
+
+      const previousNotes = queryClient.getQueriesData<
+        InfiniteData<PaginatedNotes>
+      >({ queryKey: ["notes"] })
+
+      const optimisticNote: Note = {
+        ...newNote,
+        id: `temp-${Date.now()}`,
+      }
+
+      queryClient.setQueriesData<InfiniteData<PaginatedNotes>>(
+        { queryKey: ["notes"] },
+        (oldData) => {
+          if (!oldData || oldData.pages.length === 0) return oldData
+          return {
+            ...oldData,
+            pages: oldData.pages.map((page, index) =>
+              index === 0
+                ? { ...page, data: [optimisticNote, ...page.data] }
+                : page
+            ),
+          }
+        }
+      )
+
+      reset()
+      navigate("/notes")
+
+      return { previousNotes }
+    },
+    onError: (_err, _newNote, context) => {
+      context?.previousNotes.forEach(([queryKey, data]) => {
+        queryClient.setQueryData(queryKey, data)
+      })
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: ["notes"] })
+    },
+  })
+
   const handleFormSubmit: SubmitHandler<
     CreateNoteFormValues
   > = (data) => {
-      const note={
+      const note: Omit<Note, "id">={
       authorId: user!.id,
       title: data.title.trim(),
       content: data.content.trim(),
@@ -41,18 +91,8 @@ export default function CreateNotePage() {
         .split(",")
         .map((tag) => tag.trim())
         .filter((tag) => !!tag),
-    } satisfies Omit<Note, "id">
-        fetch(`${API_URL}/notes`, {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-            },
-            body: JSON.stringify(note),
-        })
-            .then(() =>{
-                reset()
-                navigate("/notes")
-            })
+    }
+    mutate(note)
     }
 
   return (
@@ -117,7 +157,7 @@ export default function CreateNotePage() {
       <button
         className="w-full bg-gray-100 py-2 rounded-md font-medium active:bg-gray-300 hover:bg-gray-200 disabled:opacity-20 cursor-pointer transition"
         type="submit"
-        disabled={!isValid}
+        disabled={!isValid || isPending}
       >
         Save note
       </button>
