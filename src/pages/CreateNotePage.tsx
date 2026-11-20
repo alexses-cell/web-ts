@@ -16,7 +16,7 @@ type CreateNoteFormValues = {
 }
 
 export default function CreateNotePage() {
-  const { user } = useAuthStore()
+  const user = useAuthStore(s => s.user)
   const navigate = useNavigate()
   
   const { 

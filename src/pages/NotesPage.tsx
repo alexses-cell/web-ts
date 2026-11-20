@@ -9,7 +9,7 @@ import { API_URL } from "../api"
 
 
 export default function NotesPage() {
-  const { user } = useAuthStore()
+  const user = useAuthStore((s) => s.user)
   const queryClient = useQueryClient()
   const [filters, setFilters] = useState<NoteFilters>({
   showHidden: () => {},

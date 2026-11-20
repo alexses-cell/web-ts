@@ -18,7 +18,7 @@ export default function NoteCard({
     onDelete(note.id) 
     
   }
-  const { toggleFavorite } = useFavoritesStore()
+  const toggleFavorite = useFavoritesStore((s)=>s.toggleFavorite)
   const isFavorite = useFavoritesStore((state) =>
     state.noteIds.includes(note.id)
   )

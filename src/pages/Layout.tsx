@@ -2,7 +2,8 @@ import { useAuthStore } from "../stores/auth.state"
 import { Link, Navigate, Outlet } from "react-router"
 
 export default function Layout() {
-  const { user, logout } = useAuthStore()
+  const user = useAuthStore((s) => s.user)
+  const logout = useAuthStore((s) => s.logout)
 
   if (!user) {
     return <Navigate to="/login" />

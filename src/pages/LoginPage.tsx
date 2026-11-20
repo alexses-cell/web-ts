@@ -10,7 +10,8 @@ type LoginFormValues = {
 
 export default function LoginPage() {
   const navigate = useNavigate()
-  const { login } = useAuthStore()
+  const login = useAuthStore((s) => s.login)
+  
 
   const { 
     register,
