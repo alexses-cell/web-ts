@@ -1,6 +1,5 @@
 import { createBrowserRouter, Navigate,Link } from "react-router"
 import {RouterProvider } from "react-router/dom"
-import {AuthProvider } from "./hooks/useAuthContext"
 import LoginPage from "./pages/LoginPage"
 import NotesPage from "./pages/NotesPage"
 import Layout from "./pages/Layout.tsx"
@@ -90,9 +89,7 @@ const router = createBrowserRouter([
 export default function App() {
   return (
      <QueryClientProvider client={queryClient}>
-      <AuthProvider>
         <RouterProvider router={router} />
-      </AuthProvider>
       {/* <ReactQueryDevtools initialIsOpen={false}></ReactQueryDevtools> */}
     </QueryClientProvider>
   )

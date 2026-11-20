@@ -1,6 +1,6 @@
 import { useForm } from "react-hook-form"
 import { useNavigate } from "react-router"
-import { useAuthContext } from "../hooks/useAuthContext"
+import { useAuthStore} from "../stores/auth.state"
 
 type LoginFormValues = {
   email: string
@@ -9,7 +9,7 @@ type LoginFormValues = {
 
 export default function LoginPage() {
   const navigate = useNavigate()
-  const { setUser } = useAuthContext()
+  const { login } = useAuthStore()
 
   const { 
     register,
@@ -29,7 +29,7 @@ export default function LoginPage() {
     .then((res) => res.json())
     .then(([user]) => {
       if (user) {
-        setUser(user)
+        login(user)
         navigate("/notes")
       }
     })

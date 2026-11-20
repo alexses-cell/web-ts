@@ -50,7 +50,4 @@ if (!note) return <div>No note...</div>
     </div>
   </div>
 )
-
-
-
 }

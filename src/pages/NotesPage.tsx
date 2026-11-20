@@ -2,13 +2,13 @@ import {Link } from "react-router"
 import type { NoteFilters } from "../types"
 import {useState} from "react"
 import NoteFilterForm from "../components/NoteFilterForm"
-import { useAuthContext } from "../hooks/useAuthContext" 
+import { useAuthStore } from "../stores/auth.state" 
 import NotesList from "../components/NotesList"
 import { useQueryClient } from "@tanstack/react-query"
 
 
 export default function NotesPage() {
-  const { user } = useAuthContext()
+  const { user } = useAuthStore()
   const queryClient = useQueryClient()
   const [filters, setFilters] = useState<NoteFilters>({
   showHidden: () => {},

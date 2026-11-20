@@ -1,8 +1,8 @@
-import { useAuthContext } from "../hooks/useAuthContext"
+import { useAuthStore } from "../stores/auth.state"
 import { Link, Navigate, Outlet } from "react-router"
 
 export default function Layout() {
-  const { user, setUser } = useAuthContext()
+  const { user, logout } = useAuthStore()
 
   if (!user) {
     return <Navigate to="/login" />
@@ -19,7 +19,7 @@ export default function Layout() {
         <div>
           <button 
           className="text-sm text-gray-700 bg-red-100 p-2 rounded-md active:bg-red-300 hover:bg-red-200 disabled:opacity-20"
-          onClick={() => setUser(null)}>
+          onClick={() => logout()}>
             Logout
           </button>
         </div>
@@ -30,3 +30,8 @@ export default function Layout() {
     </>
   )
 }
+
+// function useAuthState(): { user: any; logout: any } {
+//   throw new Error("Function not implemented.")
+// }
+

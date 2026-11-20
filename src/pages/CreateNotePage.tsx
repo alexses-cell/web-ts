@@ -3,7 +3,7 @@ import {
   useForm,
   type SubmitHandler,
 } from "react-hook-form"
-import { useAuthContext } from "../hooks/useAuthContext"
+import { useAuthStore } from "../stores/auth.state"
 import { useNavigate } from "react-router"
 
 
@@ -15,7 +15,7 @@ type CreateNoteFormValues = {
 }
 
 export default function CreateNotePage() {
-  const { user } = useAuthContext()
+  const { user } = useAuthStore()
   const navigate = useNavigate()
   
   const { 
