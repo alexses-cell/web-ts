@@ -26,22 +26,22 @@ const addToast = useToastStore((s) => s.addToast)
   console.log("note rendered", note.id)
   return (
     <div
-      className={`p-3 border rounded-md flex justify-between gap-4 ${
-        note.hidden ? "opacity-50" : ""
+      className={`p-4 border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 hover:bg-gray-50 dark:hover:bg-gray-600/80 hover:border-gray-200 dark:hover:border-gray-600 rounded-lg flex justify-between gap-4 transition ${
+        note.hidden ? "opacity-60" : ""
       }`}
     >
       <div className="flex flex-col justify-between gap-2">
-        <h2 className="text-lg font-bold">{note.title}</h2>
+        <h2 className="text-sm text-gray-700 dark:text-gray-300 mt-1">{note.title}</h2>
 
         <div className="flex gap-2 items-center">
-          <p className="text-sm text-gray-500">
+          <p className="text-sm text-gray-500 dark:text-gray-400">
             {note.createdAt.toLocaleDateString()}
           </p>
 
           {note.tags.map((tag) => (
             <span
               key={tag}
-              className="border rounded-md px-2 py-0.5 text-sm text-gray-600"
+              className="border border-gray-300 dark:border-gray-700 rounded-md px-2 py-0.5 text-sm text-gray-600 dark:text-gray-300"
             >
               {tag}
             </span>
@@ -69,7 +69,7 @@ const addToast = useToastStore((s) => s.addToast)
           <Link
             to={`/notes/${note.id}/change`}
             onClick={(e) => e.stopPropagation()}
-            className="w-16 text-center border border-gray-300 rounded-md px-2.5 py-0.5 text-gray-700 hover:bg-green-50 hover:text-green-800 hover:border-green-500 active:bg-green-100 cursor-pointer transition"
+            className="w-16 text-center border border-gray-300 dark:border-gray-700 rounded-md px-2.5 py-0.5 text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 active:bg-gray-200 dark:active:bg-gray-700 transition"
           >
             Edit
           </Link>
@@ -77,7 +77,7 @@ const addToast = useToastStore((s) => s.addToast)
           <button
             type="button"
             onClick={handleDelete}
-            className="w-16 text-center border border-gray-300 rounded-md px-2.5 py-0.5 text-gray-700 hover:bg-green-50 hover:text-green-800 hover:border-green-500 active:bg-green-100 cursor-pointer transition"
+            className="w-16 text-center border border-gray-300 dark:border-gray-700 rounded-md px-2.5 py-0.5 text-gray-700 dark:text-gray-200 hover:bg-red-50 dark:hover:bg-red-950/50 hover:text-red-800 dark:hover:text-red-500 hover:border-red-400 dark:hover:border-red-900 cursor-pointer transition"
           >
             Delete
           </button>

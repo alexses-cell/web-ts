@@ -57,8 +57,7 @@ const {
   
   {hasNextPage && (
         <button
-      className="bg-gray-100 p-2 rounded-md active:bg-gray-300 hover:bg-gray-200 disabled:opacity-20"
-      onClick={() => fetchNextPage()}
+      className="bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-gray-100 hover:bg-gray-200 dark:hover:bg-gray-700 px-4 py-2 rounded-md cursor-pointer transition"      onClick={() => fetchNextPage()}
       disabled={isFetchingNextPage}
     >
       {isFetchingNextPage ? "Loading..." : "Load more"}

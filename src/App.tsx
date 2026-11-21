@@ -12,6 +12,7 @@ import NotFoundPage from "./pages/NotFoundPage"
 import ChangeNotePage from "./pages/ChangeNotePage"
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools"
 import ToastContainer from "./components/ToastContainer"
+import ThemeToggle from "./components/ThemeToggle"
 
 const queryClient = new QueryClient()
 
@@ -22,19 +23,25 @@ const router = createBrowserRouter([
       {
         path: "/",
         element: (
-          <div className="min-h-screen flex flex-col items-center justify-center gap-7">
-            <h1 className="text-2xl font-semibold text-gray-800">Home page</h1>
+          <div className="min-h-screen flex flex-col items-center justify-center gap-7 relative">
+          <div className="absolute top-4 right-4">
+            <ThemeToggle />
+          </div>
 
+          <h1 className="text-2xl font-semibold text-gray-800 dark:text-gray-100">
+            Home page
+          </h1>
+          
             <div className="flex gap-3">
               <Link
                 to="/registration"
-                className="bg-gray-100 hover:bg-gray-200 active:bg-gray-300 px-4 py-2 rounded-md font-medium transition"
+                className="bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 active:bg-gray-300 dark:text-gray-100 px-4 py-2 rounded-md font-medium transition"
               >
                 Registration
               </Link>
               <Link
                 to="/login"
-                className="bg-gray-100 hover:bg-gray-200 active:bg-gray-300 px-4 py-2 rounded-md font-medium transition"
+                className="bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 active:bg-gray-300 dark:text-gray-100 px-4 py-2 rounded-md font-medium transition"
               >
                 Login
               </Link>

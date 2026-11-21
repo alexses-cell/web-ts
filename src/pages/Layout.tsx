@@ -1,3 +1,4 @@
+import ThemeToggle from "../components/ThemeToggle"
 import { useAuthStore } from "../stores/auth.state"
 import { Link, Navigate, Outlet } from "react-router"
 
@@ -11,21 +12,26 @@ export default function Layout() {
 
   return (
     <>
-      <header className="bg-gray-100 p-4 md:p-8 lg:p-12 flex items-center justify-between">
-        <div>
-          <Link className="text-lg font-bold" to="/notes">
+      <header className="border-b border-gray-200 dark:border-gray-800 px-4 py-3 mb-6">
+        <nav className="w-full flex items-center justify-between gap-4">
+          <Link
+            to="/notes"
+            className="text-xl font-bold text-gray-800 dark:text-gray-100 hover:text-gray-600 dark:hover:text-gray-300 transition"
+          >
             Notes
           </Link>
-        </div>
-        <div>
-          <button 
-          className="text-sm text-gray-700 bg-red-100 p-2 rounded-md active:bg-red-300 hover:bg-red-200 disabled:opacity-20"
-          onClick={() => logout()}>
-            Logout
-          </button>
-        </div>
+          <div className="flex items-center gap-3">
+            <ThemeToggle />
+            <button
+              type="button"
+              onClick={() => logout()}
+              className="px-3 py-1.5 rounded-md border border-gray-300 dark:border-gray-700 bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-gray-100 hover:bg-gray-200 dark:hover:bg-gray-700 text-sm font-medium cursor-pointer transition"
+              >Logout
+            </button>
+          </div>
+        </nav>
       </header>
-      <main className="p-4 md:p=8 lg:p-12">
+      <main className="border-b border-gray-200 dark:border-gray-800">
         <Outlet />
       </main>
     </>

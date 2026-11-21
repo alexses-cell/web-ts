@@ -3,6 +3,7 @@ import { Link,useNavigate } from "react-router"
 import { useMutation } from "@tanstack/react-query"
 import { useAuthStore} from "../stores/auth.state"
 import { loginUser } from "../api"
+import ThemeToggle from "../components/ThemeToggle"
 
 type LoginFormValues = {
   email: string
@@ -45,9 +46,12 @@ export default function LoginPage() {
 
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center px-4">
+    <div className="min-h-screen flex flex-col items-center justify-center px-4 relative">
+      <div className="absolute top-4 right-4">
+        <ThemeToggle />
+      </div>      
       <div className="w-full max-w-xs flex flex-col gap-6">
-        <h1 className="text-2xl font-semibold text-gray-800 text-center">
+        <h1 className="text-2xl font-semibold text-gray-800 dark:text-gray-100 text-center">
           Login
         </h1>
 
@@ -59,7 +63,7 @@ export default function LoginPage() {
               required: true,
               onChange: () => clearErrors("root"),
             })}
-            className={`bg-gray-100 px-3 py-2 rounded-md text-gray-800 placeholder:text-gray-400 focus:outline-none focus:ring-2 transition ${
+            className={`bg-gray-100 dark:bg-gray-800 px-3 py-2 rounded-md text-gray-800 dark:text-gray-100 placeholder:text-gray-400 focus:outline-none focus:ring-2 transition ${
               errors.root
                 ? "ring-2 ring-red-400 focus:ring-red-400"
                 : "focus:ring-gray-300"
@@ -72,7 +76,7 @@ export default function LoginPage() {
               required: true,
               onChange: () => clearErrors("root"),
             })}
-            className={`bg-gray-100 px-3 py-2 rounded-md text-gray-800 placeholder:text-gray-400 focus:outline-none focus:ring-2 transition ${
+            className={`bg-gray-100 dark:bg-gray-800 px-3 py-2 rounded-md text-gray-800 dark:text-gray-100 placeholder:text-gray-400 focus:outline-none focus:ring-2 transition ${
               errors.root
                 ? "ring-2 ring-red-400 focus:ring-red-400"
                 : "focus:ring-gray-300"
@@ -86,14 +90,13 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={!isValid || isPending}
-            className="mt-2 bg-gray-800 text-white hover:bg-gray-700 active:bg-gray-900 disabled:opacity-40 disabled:pointer-events-none py-2 rounded-md font-medium cursor-pointer transition"
-          >
+            className="mt-2 bg-gray-800 dark:bg-gray-100 text-white dark:text-gray-900 hover:bg-gray-700 dark:hover:bg-gray-200 active:bg-gray-900 dark:active:bg-gray-300 disabled:opacity-40 disabled:pointer-events-none py-2 rounded-md font-medium cursor-pointer transition"          >
             {isPending ? "Logging in..." : "Login"}
           </button>
         </form>
         <Link
           to="/registration"
-          className="text-sm text-gray-500 hover:text-gray-900 text-center transition"
+          className="text-sm text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 text-center transition"
         >
           Нет аккаунта? Зарегистрироваться
         </Link>

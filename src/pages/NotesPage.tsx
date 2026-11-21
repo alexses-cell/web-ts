@@ -81,8 +81,8 @@ export default function NotesPage() {
   return (
     <>
       <Link
-        className="bg-gray-100 p-2 rounded-md active:bg-gray-300 hover:bg-gray-200"
         to="/notes/new"
+        className="inline-block bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-gray-100 border border-gray-300 dark:border-gray-700 hover:bg-gray-200 dark:hover:bg-gray-700 active:bg-gray-300 dark:active:bg-gray-600 px-3 py-2 rounded-md font-medium transition"
       >
         + Create Note
       </Link>

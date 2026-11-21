@@ -122,8 +122,7 @@ export default function ChangeNotePage() {
     >
       <div className="w-full">
         <input
-          className="w-full bg-gray-100 px-3 py-2 rounded-md text-gray-800 focus:outline-none focus:ring-2 focus:ring-gray-300 transition"
-          type="text"
+          className="w-full bg-gray-100 dark:bg-gray-800 px-3 py-2 rounded-md text-gray-800 dark:text-gray-100 placeholder:text-gray-400 border border-gray-200 dark:border-gray-700 focus:outline-none focus:ring-2 focus:ring-gray-300 dark:focus:ring-gray-600 transition"          type="text"
           placeholder="Title"
           {...register("title", {
             validate: (value: string) => {
@@ -138,8 +137,7 @@ export default function ChangeNotePage() {
 
       <div className="w-full">
         <textarea
-          className="w-full bg-gray-100 px-3 py-2 rounded-md text-gray-800 focus:outline-none focus:ring-2 focus:ring-gray-300 transition"
-          placeholder="Content"
+          className="w-full bg-gray-100 dark:bg-gray-800 px-3 py-2 rounded-md text-gray-800 dark:text-gray-100 placeholder:text-gray-400 border border-gray-200 dark:border-gray-700 focus:outline-none focus:ring-2 focus:ring-gray-300 dark:focus:ring-gray-600 transition"          placeholder="Content"
           rows={6}
           {...register("content")}
         />
@@ -150,8 +148,7 @@ export default function ChangeNotePage() {
 
       <div className="w-full">
         <input
-          className="w-full bg-gray-100 px-3 py-2 rounded-md text-gray-800 focus:outline-none focus:ring-2 focus:ring-gray-300 transition"
-          type="text"
+          className="w-full bg-gray-100 dark:bg-gray-800 px-3 py-2 rounded-md text-gray-800 dark:text-gray-100 placeholder:text-gray-400 border border-gray-200 dark:border-gray-700 focus:outline-none focus:ring-2 focus:ring-gray-300 dark:focus:ring-gray-600 transition"          type="text"
           placeholder="Tags"
           {...register("tags", {
             validate: (value: string) => {
@@ -169,14 +166,13 @@ export default function ChangeNotePage() {
         )}
       </div>
 
-      <label className="flex items-center gap-2 cursor-pointer self-start">
+      <label className="flex items-center gap-2 cursor-pointer self-start text-gray-700 dark:text-gray-300">
         <input type="checkbox" {...register("hidden")} />
         Hidden
       </label>
 
       <button
-        className="w-full bg-gray-100 py-2 rounded-md font-medium active:bg-gray-300 hover:bg-gray-200 disabled:opacity-20 cursor-pointer transition"
-        type="submit"
+        className="w-full bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-gray-100 py-2 rounded-md font-medium hover:bg-gray-200 dark:hover:bg-gray-700 active:bg-gray-300 dark:active:bg-gray-600 disabled:opacity-30 cursor-pointer transition"        type="submit"
         disabled={!isValid || isPending}
       >
         Save note
