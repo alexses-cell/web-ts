@@ -1,6 +1,7 @@
 import { Link } from "react-router"
 import type { Note } from "../types"
 import { useFavoritesStore } from "../stores/favorites.state"
+import { useToastStore } from "../stores/toast.state"
 
 interface Props {
   note: Note
@@ -18,10 +19,9 @@ export default function NoteCard({
     onDelete(note.id) 
     
   }
-  const toggleFavorite = useFavoritesStore((s)=>s.toggleFavorite)
-  const isFavorite = useFavoritesStore((state) =>
-    state.noteIds.includes(note.id)
-  )
+  const toggleFavorite = useFavoritesStore((s) => s.toggleFavorite)
+const isFavorite = useFavoritesStore((s) => s.noteIds.includes(note.id))
+const addToast = useToastStore((s) => s.addToast)
 
   console.log("note rendered", note.id)
   return (
@@ -53,7 +53,13 @@ export default function NoteCard({
           className="hover:cursor-pointer text-lg leading-none"
           onClick={(e) => {
             e.preventDefault()
+            e.stopPropagation()
             toggleFavorite(note.id)
+            addToast(
+              isFavorite
+                ? `Заметка "${note.title}" удалена из избранного`
+                : `Заметка "${note.title}" добавлена в избранное`
+            )
           }}
         >
           {isFavorite ? "⭐" : "☆"}

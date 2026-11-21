@@ -11,6 +11,7 @@ import ErrorBoundary from "./pages/ErrorBoundary"
 import NotFoundPage from "./pages/NotFoundPage"
 import ChangeNotePage from "./pages/ChangeNotePage"
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools"
+import ToastContainer from "./components/ToastContainer"
 
 const queryClient = new QueryClient()
 
@@ -81,8 +82,9 @@ const router = createBrowserRouter([
 export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
-  <RouterProvider router={router} />
-  <ReactQueryDevtools initialIsOpen={false} />
-</QueryClientProvider>
+      <RouterProvider router={router} />
+      <ToastContainer />
+      <ReactQueryDevtools initialIsOpen={false} />
+    </QueryClientProvider>
   )
 }
