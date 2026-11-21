@@ -11,6 +11,7 @@ import {
 } from "@tanstack/react-query"
 import { createNote, type PaginatedNotes } from "../api"
 import type { Note } from "../types"
+import { useToastStore } from "../stores/toast.state"
 
 
 type CreateNoteFormValues = {
@@ -21,9 +22,11 @@ type CreateNoteFormValues = {
 }
 
 export default function CreateNotePage() {
+  
   const user = useAuthStore(s => s.user)
   const navigate = useNavigate()
   const queryClient = useQueryClient()
+  const addToast = useToastStore((s) => s.addToast)
   
   const { 
     register,
@@ -65,6 +68,7 @@ export default function CreateNotePage() {
 
       reset()
       navigate("/notes")
+      addToast(`Заметка "${newNote.title}" создана`)
 
       return { previousNotes }
     },

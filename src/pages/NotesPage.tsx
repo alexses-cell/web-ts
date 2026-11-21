@@ -10,11 +10,14 @@ import {
   type InfiniteData,
 } from "@tanstack/react-query"
 import { deleteNote, type PaginatedNotes } from "../api"
+import { useToastStore } from "../stores/toast.state"
 
 
 export default function NotesPage() {
   const user = useAuthStore((s) => s.user)
   const queryClient = useQueryClient()
+  const addToast = useToastStore((s) => s.addToast)
+  
   const [filters, setFilters] = useState<NoteFilters>({
   showHidden: () => {},
   sort: (params) => {
@@ -39,6 +42,10 @@ export default function NotesPage() {
         InfiniteData<PaginatedNotes>
       >({ queryKey: ["notes"] })
 
+      const deletedNote = previousNotes
+        .flatMap(([, data]) => data?.pages.flatMap((p) => p.data) ?? [])
+        .find((n) => n.id === deletedId)
+
       queryClient.setQueriesData<InfiniteData<PaginatedNotes>>(
         { queryKey: ["notes"] },
         (oldData) => {
@@ -53,7 +60,10 @@ export default function NotesPage() {
         }
       )
 
+      addToast(`Заметка "${deletedNote?.title ?? ""}" удалена`)
+
       return { previousNotes }
+
     },
     onError: (_err, _deletedId, context) => {
       context?.previousNotes.forEach(([queryKey, data]) => {

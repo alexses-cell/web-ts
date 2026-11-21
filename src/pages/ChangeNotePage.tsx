@@ -8,6 +8,7 @@ import {
 } from "@tanstack/react-query"
 import { fetchNote, updateNote, type PaginatedNotes } from "../api"
 import type { Note } from "../types"
+import { useToastStore } from "../stores/toast.state"
 
 type ChangeNoteFormValues = {
   title: string
@@ -20,6 +21,7 @@ export default function ChangeNotePage() {
   const { id } = useParams()
   const navigate = useNavigate()
   const queryClient = useQueryClient()
+  const addToast = useToastStore((s) => s.addToast)
 
   const { isLoading, error, data: note } = useQuery<Note>({
     queryKey: ["note", id],
@@ -75,6 +77,7 @@ export default function ChangeNotePage() {
       )
 
       navigate("/notes")
+      addToast(`Заметка "${updatedData.title}" обновлена`)
 
       return { previousNotes, previousNote }
     },
