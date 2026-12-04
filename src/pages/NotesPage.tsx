@@ -11,6 +11,7 @@ import {
 } from "@tanstack/react-query"
 import { deleteNote, type PaginatedNotes } from "../api"
 import { useToastStore } from "../stores/toast.state"
+import useDebounced from "../hooks/use-debounced"
 
 
 export default function NotesPage() {
@@ -32,6 +33,8 @@ export default function NotesPage() {
   ) => {
     setFilters((prev) => ({ ...prev, [filter]: fn }))
   }
+
+  const debouncedFilters = useDebounced(filters, 500)
 
   const { mutate: handleDeleteNote } = useMutation({
     mutationFn: deleteNote,
@@ -89,7 +92,7 @@ export default function NotesPage() {
       
       <NoteFilterForm onFilterChange={handleFilterChange} />
       
-      <NotesList filters={filters} onDelete={handleDeleteNote} />
+      <NotesList filters={debouncedFilters} onDelete={handleDeleteNote} />
     </>
   )
 }
