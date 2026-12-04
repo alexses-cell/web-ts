@@ -2,13 +2,14 @@ import { Link } from "react-router"
 import type { Note } from "../types"
 import { useFavoritesStore } from "../stores/favorites.state"
 import { useToastStore } from "../stores/toast.state"
+import { memo } from "react"
 
 interface Props {
   note: Note
   onDelete: (id: string) => void
 }
 
-export default function NoteCard({
+function NoteCard({
   note,
   onDelete,
 }: Props) {
@@ -86,3 +87,5 @@ const addToast = useToastStore((s) => s.addToast)
     </div>
   )
 }
+
+export default memo(NoteCard)
