@@ -1,40 +1,50 @@
-import {Link } from "react-router"
+import { Link } from "react-router"
 import type { NoteFilters } from "../types"
-import {useState} from "react"
+import { useCallback, useState } from "react"
 import NoteFilterForm from "../components/NoteFilterForm"
-import { useAuthStore } from "../stores/auth.state" 
+import { useAuthStore } from "../stores/auth.state"
 import NotesList from "../components/NotesList"
 import {
   useMutation,
+  useQuery,
   useQueryClient,
   type InfiniteData,
 } from "@tanstack/react-query"
-import { deleteNote, type PaginatedNotes } from "../api"
+import { deleteNote, fetchTags, type PaginatedNotes } from "../api"
 import { useToastStore } from "../stores/toast.state"
 import useDebounced from "../hooks/use-debounced"
 
+const EMPTY_TAGS: string[] = []
 
 export default function NotesPage() {
   const user = useAuthStore((s) => s.user)
   const queryClient = useQueryClient()
   const addToast = useToastStore((s) => s.addToast)
-  
-  const [filters, setFilters] = useState<NoteFilters>({
-  showHidden: () => {},
-  sort: (params) => {
-    params.set("_sort", "-createdAt");
-  },
-  authorId: (params) => params.set("authorId", user!.id),
-})
 
-  const handleFilterChange = (
-    filter: string,
-    fn: (params: URLSearchParams) => void
-  ) => {
+  const [filters, setFilters] = useState<NoteFilters>({
+    showHidden: () => {},
+    sort: (params) => {
+      params.set("_sort", "-createdAt")
+    },
+    authorId: (params) => params.set("authorId", user!.id),
+  })
+
+  const handleFilterChange = useCallback(
+  (filter: string, fn: (params: URLSearchParams) => void) => {
     setFilters((prev) => ({ ...prev, [filter]: fn }))
-  }
+  },
+  []
+)
 
   const debouncedFilters = useDebounced(filters, 500)
+
+
+  const { data: availableTags = EMPTY_TAGS } = useQuery({
+    queryKey: ["tags", user?.id],
+    queryFn: ({ signal }) => fetchTags({ authorId: user!.id, signal }),
+    enabled: !!user,
+    staleTime: 1000 * 60 * 5,
+  })
 
   const { mutate: handleDeleteNote } = useMutation({
     mutationFn: deleteNote,
@@ -66,7 +76,6 @@ export default function NotesPage() {
       addToast(`Заметка "${deletedNote?.title ?? ""}" удалена`)
 
       return { previousNotes }
-
     },
     onError: (_err, _deletedId, context) => {
       context?.previousNotes.forEach(([queryKey, data]) => {
@@ -75,9 +84,9 @@ export default function NotesPage() {
     },
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: ["notes"] })
+      queryClient.invalidateQueries({ queryKey: ["tags"] })
     },
   })
-
 
 
 
@@ -90,8 +99,10 @@ export default function NotesPage() {
         + Create Note
       </Link>
       
-      <NoteFilterForm onFilterChange={handleFilterChange} />
-      
+      <NoteFilterForm
+  availableTags={availableTags}
+  onFilterChange={handleFilterChange}
+/>
       <NotesList filters={debouncedFilters} onDelete={handleDeleteNote} />
     </>
   )

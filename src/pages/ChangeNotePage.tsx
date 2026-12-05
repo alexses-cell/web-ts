@@ -92,6 +92,7 @@ export default function ChangeNotePage() {
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: ["notes"] })
       queryClient.invalidateQueries({ queryKey: ["note", id] })
+      queryClient.invalidateQueries({ queryKey: ["tags"] })
     },
   })
 

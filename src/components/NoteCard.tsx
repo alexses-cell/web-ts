@@ -20,11 +20,11 @@ function NoteCard({
     onDelete(note.id) 
     
   }
-  const toggleFavorite = useFavoritesStore((s) => s.toggleFavorite)
-const isFavorite = useFavoritesStore((s) => s.noteIds.includes(note.id))
-const addToast = useToastStore((s) => s.addToast)
 
-  console.log("note rendered", note.id)
+  const toggleFavorite = useFavoritesStore((s) => s.toggleFavorite)
+  const isFavorite = useFavoritesStore((s) => s.noteIds.includes(note.id))
+  const addToast = useToastStore((s) => s.addToast)
+
   return (
     <div
       className={`p-4 border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 hover:bg-gray-50 dark:hover:bg-gray-600/80 hover:border-gray-200 dark:hover:border-gray-600 rounded-lg flex justify-between gap-4 transition ${

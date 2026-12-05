@@ -3,6 +3,7 @@ import { mapNoteFromDTO } from "./utils"
 
 export const API_URL = import.meta.env.VITE_API_URL
 
+const PER_PAGE = 2
 
 interface NotesResponsePaginated {
   data: NoteDTO[]
@@ -35,7 +36,7 @@ export const fetchNotes = async ({
 
   if (selectedTags.length === 0) {
     params.set("_page", String(page))
-    params.set("_per_page", "2")
+    params.set("_per_page", PER_PAGE.toString())
     const body = await get<NotesResponsePaginated>(`/notes?${params}`, { signal })
     return { ...body, data: body.data.map(mapNoteFromDTO) }
   }
@@ -45,9 +46,9 @@ export const fetchNotes = async ({
     .map(mapNoteFromDTO)
     .filter((n) => selectedTags.every((t) => n.tags.includes(t)))
 
-  const pages = Math.max(1, Math.ceil(filtered.length / 2))
+  const pages = Math.max(1, Math.ceil(filtered.length / PER_PAGE))
   return {
-    data: filtered.slice((page - 1) * 2, page * 2),
+    data: filtered.slice((page - 1) * PER_PAGE, page * PER_PAGE),
     first: 1,
     last: pages,
     prev: page > 1 ? page - 1 : null,
@@ -63,8 +64,9 @@ export const fetchTags = async ({
 }: {
   authorId: string
   signal: AbortSignal
-}) => {
-  const notes = await get<NoteDTO[]>(`/notes?authorId=${authorId}`, { signal })
+}): Promise<string[]> => {
+  const params = new URLSearchParams({ authorId })
+  const notes = await get<NoteDTO[]>(`/notes?${params.toString()}`, { signal })
   return [...new Set(notes.flatMap((n) => n.tags))].sort()
 }
 
