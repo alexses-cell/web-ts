@@ -1,17 +1,17 @@
+import { memo, useMemo, useRef } from "react"
 import { useInfiniteQuery } from "@tanstack/react-query"
+import { useVirtualizer } from "@tanstack/react-virtual"
 import type { NoteFilters } from "../types.ts"
 import NoteCard from "../components/NoteCard.tsx"
 import { fetchNotes } from "../api.ts"
 import { Link } from "react-router"
-import { useMemo, useRef } from "react"
-import { useVirtualizer } from "@tanstack/react-virtual"
 
 interface Props {
   filters: NoteFilters
   onDelete: (id: string) => void
 }
 
-export default function NotesList({
+function NotesList({
   filters,
   onDelete: handleDelete,
 }: Props) {
@@ -68,13 +68,13 @@ const {
 
           return (
             <div
-              key={isLoaderRow ? "loader" : note.id}
+              key={isLoaderRow || !note ? "loader" : note.id}
               data-index={virtualRow.index}
               ref={rowVirtualizer.measureElement}
               className="absolute top-0 left-0 w-full pb-4"
               style={{ transform: `translateY(${virtualRow.start}px)` }}
             >
-              {isLoaderRow ? (
+              {isLoaderRow || !note ? (
                 <button
                   className="w-full bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-gray-100 hover:bg-gray-200 dark:hover:bg-gray-700 px-4 py-2 rounded-md cursor-pointer transition"
                   onClick={() => fetchNextPage()}
@@ -87,7 +87,10 @@ const {
                   to={`/notes/${note.id}`}
                   className="hover:bg-gray-200 rounded-md block"
                 >
-                  <NoteCard note={note} onDelete={handleDelete} />
+                  <NoteCard
+                    note={note}
+                    onDelete={handleDelete}
+                  />
                 </Link>
               )}
             </div>
@@ -97,3 +100,5 @@ const {
     </div>
   )
 }
+
+export default memo(NotesList)
