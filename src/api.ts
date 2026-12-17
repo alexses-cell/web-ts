@@ -28,20 +28,15 @@ export const fetchNotes = async ({
   signal: AbortSignal
   page: number
 }): Promise<PaginatedNotes> => {
-  const params = new URLSearchParams()
-  Object.values(filters).forEach((fn) => fn(params))
-
-  const selectedTags = params.getAll("tags")
-  params.delete("tags")
+  const { params, selectedTags } = buildFetchNotesParams({ filters, page })
+  const query = params.toString() ? `?${params.toString()}` : ""
 
   if (selectedTags.length === 0) {
-    params.set("_page", String(page))
-    params.set("_per_page", PER_PAGE.toString())
-    const body = await get<NotesResponsePaginated>(`/notes?${params}`, { signal })
+    const body = await get<NotesResponsePaginated>(`/notes${query}`, { signal })
     return { ...body, data: body.data.map(mapNoteFromDTO) }
   }
 
-  const all = await get<NoteDTO[]>(`/notes?${params}`, { signal })
+  const all = await get<NoteDTO[]>(`/notes${query}`, { signal })
   const filtered = all
     .map(mapNoteFromDTO)
     .filter((n) => selectedTags.every((t) => n.tags.includes(t)))
@@ -56,6 +51,27 @@ export const fetchNotes = async ({
     items: filtered.length,
     pages,
   }
+}
+
+export function buildFetchNotesParams({
+  filters,
+  page,
+}: {
+  filters: NoteFilters
+  page: number
+}) {
+  const params = new URLSearchParams()
+  Object.values(filters).forEach((fn) => fn(params))
+
+  const selectedTags = params.getAll("tags")
+  params.delete("tags")
+
+  if (selectedTags.length === 0) {
+    params.set("_page", String(page))
+    params.set("_per_page", PER_PAGE.toString())
+  }
+
+  return { params, selectedTags }
 }
 
 export const fetchTags = async ({
