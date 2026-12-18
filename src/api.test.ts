@@ -16,37 +16,44 @@ describe("buildFetchNotesParams", () => {
   })
 
   test("sets authorId, default sort, _page and _per_page when no tags selected", () => {
-    const { params, selectedTags } = buildFetchNotesParams({
+    const { params, selectedTags, perPage } = buildFetchNotesParams({
       filters,
       user,
       page: 3,
     })
 
     expect(selectedTags).toEqual([])
+    expect(perPage).toBe(2)
     expect(params.get("authorId")).toBe("1")
     expect(params.get("_sort")).toBe("-createdAt")
     expect(params.get("_page")).toBe("3")
     expect(params.get("_per_page")).toBe("2")
   })
 
-  test("copies trimmed filters, keeps explicit sort and protects authorId", () => {
-    filters.set("title:contains", "  hello  ")
+  test("applies _where search, show_hidden, _sort and per_page", () => {
+    filters.set("search", "  hello  ")
     filters.set("_sort", "createdAt")
-    filters.set("hidden", "false")
+    filters.set("show_hidden", "false")
+    filters.set("per_page", "10")
     filters.set("authorId", "other-user")
-    filters.set("empty", "   ")
 
-    const { params } = buildFetchNotesParams({
+    const { params, perPage } = buildFetchNotesParams({
       filters,
       user,
       page: 1,
     })
 
-    expect(params.get("title:contains")).toBe("hello")
+    expect(perPage).toBe(10)
+    expect(params.get("_per_page")).toBe("10")
     expect(params.get("_sort")).toBe("createdAt")
     expect(params.get("hidden")).toBe("false")
     expect(params.get("authorId")).toBe("1")
-    expect(params.get("empty")).toBeNull()
+    expect(JSON.parse(params.get("_where")!)).toEqual({
+      or: [
+        { content: { contains: "hello" } },
+        { title: { contains: "hello" } },
+      ],
+    })
   })
 
   test("extracts and removes tags, skipping pagination params", () => {

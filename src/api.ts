@@ -30,7 +30,7 @@ export const fetchNotes = async ({
   user: User
   page: number
 }): Promise<PaginatedNotes> => {
-  const { params, selectedTags } = buildFetchNotesParams({
+  const { params, selectedTags, perPage } = buildFetchNotesParams({
     filters,
     user,
     page,
@@ -47,9 +47,9 @@ export const fetchNotes = async ({
     .map(mapNoteFromDTO)
     .filter((n) => selectedTags.every((t) => n.tags.includes(t)))
 
-  const pages = Math.max(1, Math.ceil(filtered.length / PER_PAGE))
+  const pages = Math.max(1, Math.ceil(filtered.length / perPage))
   return {
-    data: filtered.slice((page - 1) * PER_PAGE, page * PER_PAGE),
+    data: filtered.slice((page - 1) * perPage, page * perPage),
     first: 1,
     last: pages,
     prev: page > 1 ? page - 1 : null,
@@ -69,27 +69,34 @@ export function buildFetchNotesParams({
   page: number
 }) {
   const params = new URLSearchParams()
-
   const selectedTags = filters.getAll("tags")
-  filters.forEach((value, key) => {
-    if (key === "tags" || key === "authorId") return
-    const trimmed = value.trim()
-    if (trimmed) {
-      params.set(key, trimmed)
-    }
-  })
+  const perPageValue = Number(filters.get("per_page"))
+  const perPage = perPageValue > 0 ? perPageValue : PER_PAGE
 
   params.set("authorId", user.id)
-  if (!params.has("_sort")) {
-    params.set("_sort", "-createdAt")
+  params.set("_sort", filters.get("_sort") || "-createdAt")
+
+  if (filters.get("show_hidden") === "false") {
+    params.set("hidden", "false")
+  }
+
+  const search = filters.get("search")?.trim()
+  if (search) {
+    const where = {
+      or: [
+        { content: { contains: search } },
+        { title: { contains: search } },
+      ],
+    }
+    params.set("_where", JSON.stringify(where))
   }
 
   if (selectedTags.length === 0) {
     params.set("_page", String(page))
-    params.set("_per_page", PER_PAGE.toString())
+    params.set("_per_page", String(perPage))
   }
 
-  return { params, selectedTags }
+  return { params, selectedTags, perPage }
 }
 
 export const fetchTags = async ({

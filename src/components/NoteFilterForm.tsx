@@ -19,14 +19,13 @@ function NoteFilterForm({
   setFilters((prev) => {
     const next = new URLSearchParams(prev)
     if (value.trim() === "") {
-      next.delete("title:contains")
+      next.delete("search")
     } else {
-      next.set("title:contains", value.trim())
+      next.set("search", value.trim())
     }
     return next
   })
 }
-
 
   const handleShowHiddenChange = (
     e: React.ChangeEvent<HTMLInputElement>
@@ -35,21 +34,21 @@ function NoteFilterForm({
     setFilters((prev) => {
       const next = new URLSearchParams(prev)
       if (checked) {
-        next.delete("hidden")
+        next.delete("show_hidden")
       } else {
-        next.set("hidden", "false")
+        next.set("show_hidden", "false")
       }
       return next
     })
   }
 
-  const handleSortChange = (
+  const handlePerPageChange = (
     e: React.ChangeEvent<HTMLSelectElement>
   ) => {
     const value = e.target.value
     setFilters((prev) => {
       const next = new URLSearchParams(prev)
-      next.set("_sort", value)
+      next.set("per_page", value)
       return next
     })
   }
@@ -93,18 +92,18 @@ function NoteFilterForm({
     tag.toLowerCase().includes(tagQuery.trim().toLowerCase())
   )
 
-  return (
+return (
     <div className="my-4 flex flex-wrap gap-2 items-center">
       <Search
         placeholder="Search"
-        value={filters.get("title:contains") || ""}
+        value={filters.get("search") || ""}
         onChange={handleSearchChange}
       />
 
       <select
         className="bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-gray-100 border border-transparent dark:border-gray-700 px-3 py-2 rounded-md focus:outline-none focus:ring-2 focus:ring-gray-300 dark:focus:ring-gray-600 transition"
         value={filters.get("_sort") || "-createdAt"}
-        onChange={handleSortChange}
+        onChange={handlePerPageChange}
       >
         <option value="-createdAt">Новые сверху</option>
         <option value="createdAt">Старые сверху</option>
@@ -207,13 +206,28 @@ function NoteFilterForm({
         )}
       </div>
 
-      <input
-        className="bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-gray-100 placeholder:text-gray-400 border border-transparent dark:border-gray-700 px-3 py-2 rounded-md focus:outline-none focus:ring-2 focus:ring-gray-300 dark:focus:ring-gray-600 transition"
-        type="checkbox"
-        checked={filters.get("hidden") !== "false"}
-        onChange={handleShowHiddenChange}
-      />
-      Show Hidden
+      <label className="flex items-center gap-2">
+        <input
+          className="bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-gray-100 border border-transparent dark:border-gray-700 px-3 py-2 rounded-md focus:outline-none focus:ring-2 focus:ring-gray-300 dark:focus:ring-gray-600 transition"
+          type="checkbox"
+          checked={filters.get("show_hidden") !== "false"}
+          onChange={handleShowHiddenChange}
+        />
+        Show Hidden
+      </label>
+
+      <label className="flex items-center gap-2">
+        Per Page:
+        <select
+          className="bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-gray-100 border border-transparent dark:border-gray-700 px-3 py-2 rounded-md focus:outline-none focus:ring-2 focus:ring-gray-300 dark:focus:ring-gray-600 transition"
+          value={filters.get("per_page") || "2"}
+          onChange={handlePerPageChange}
+        >
+          <option value="2">2</option>
+          <option value="10">10</option>
+          <option value="500">500</option>
+        </select>
+      </label>
     </div>
   )
 }
