@@ -18,7 +18,7 @@ export default function Search({
   ) => {
     setSearch(e.target.value)
     if (e.target.value.trim() !== value.trim()) {
-      onChange(e.target.value)
+      onChange(e.target.value.trim())
     }
   }
 
