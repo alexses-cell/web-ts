@@ -1,4 +1,5 @@
 import { memo, useEffect, useRef, useState } from "react"
+import Search from "./filters/Search"
 
 interface Props {
   availableTags: string[]
@@ -13,32 +14,19 @@ function NoteFilterForm({
   filters,
   setFilters,
 }: Props) {
-  const searchInputRef = useRef<HTMLInputElement>(null)
 
-  const handleSearchChange = (
-    e: React.ChangeEvent<HTMLInputElement>
-  ) => {
-    const value = e.target.value.trim()
-    setFilters((prev) => {
-      const next = new URLSearchParams(prev)
-      if (value) {
-        next.set("title:contains", value)
-      } else {
-        next.delete("title:contains")
-      }
-      return next
-    })
-  }
-
-  useEffect(() => {
-    if (!searchInputRef.current) return
-
-    const value = filters.get("title:contains") || ""
-    const currentValue = (searchInputRef.current.value || "").trim()
-    if (value !== currentValue) {
-      searchInputRef.current.value = value
+  const handleSearchChange = (value: string) => {
+  setFilters((prev) => {
+    const next = new URLSearchParams(prev)
+    if (value.trim() === "") {
+      next.delete("title:contains")
+    } else {
+      next.set("title:contains", value.trim())
     }
-  }, [filters])
+    return next
+  })
+}
+
 
   const handleShowHiddenChange = (
     e: React.ChangeEvent<HTMLInputElement>
@@ -107,12 +95,9 @@ function NoteFilterForm({
 
   return (
     <div className="my-4 flex flex-wrap gap-2 items-center">
-      <input
-        ref={searchInputRef}
-        className="bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-gray-100 placeholder:text-gray-400 border border-transparent dark:border-gray-700 px-3 py-2 rounded-md focus:outline-none focus:ring-2 focus:ring-gray-300 dark:focus:ring-gray-600 transition"
-        type="text"
+      <Search
         placeholder="Search"
-        defaultValue={filters.get("title:contains") || ""}
+        value={filters.get("title:contains") || ""}
         onChange={handleSearchChange}
       />
 
