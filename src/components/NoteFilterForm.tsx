@@ -53,6 +53,17 @@ function NoteFilterForm({
     })
   }
 
+  const handleSortChange = (
+    e: React.ChangeEvent<HTMLSelectElement>
+  ) => {
+    const value = e.target.value
+    setFilters((prev) => {
+      const next = new URLSearchParams(prev)
+      next.set("_sort", value)
+      return next
+    })
+  }
+
   const selectedTags = filters.getAll("tags")
   const [tagQuery, setTagQuery] = useState("")
   const [isTagsOpen, setIsTagsOpen] = useState(false)
@@ -103,7 +114,7 @@ return (
       <select
         className="bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-gray-100 border border-transparent dark:border-gray-700 px-3 py-2 rounded-md focus:outline-none focus:ring-2 focus:ring-gray-300 dark:focus:ring-gray-600 transition"
         value={filters.get("_sort") || "-createdAt"}
-        onChange={handlePerPageChange}
+        onChange={handleSortChange}
       >
         <option value="-createdAt">Новые сверху</option>
         <option value="createdAt">Старые сверху</option>
