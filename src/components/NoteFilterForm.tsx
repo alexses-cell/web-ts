@@ -2,56 +2,71 @@ import { memo, useEffect, useRef, useState } from "react"
 
 interface Props {
   availableTags: string[]
-  onFilterChange: (
-    filter: string,
-    fn: (params: URLSearchParams) => void
+  filters: URLSearchParams
+  setFilters: (
+    fn: (prev: URLSearchParams) => URLSearchParams
   ) => void
 }
 
 function NoteFilterForm({
   availableTags,
-  onFilterChange,
+  filters,
+  setFilters,
 }: Props) {
-  const [search, setSearch] = useState("")
+  const searchInputRef = useRef<HTMLInputElement>(null)
+
   const handleSearchChange = (
     e: React.ChangeEvent<HTMLInputElement>
   ) => {
-    const value = e.target.value
-    setSearch(value)
-    onFilterChange("search", (params) => {
-      params.delete("title:contains")
-      if (value.trim()) {
-        params.set("title:contains", value.trim())
+    const value = e.target.value.trim()
+    setFilters((prev) => {
+      const next = new URLSearchParams(prev)
+      if (value) {
+        next.set("title:contains", value)
+      } else {
+        next.delete("title:contains")
       }
+      return next
     })
   }
 
-  const [showHidden, setShowHidden] = useState(true)
+  useEffect(() => {
+    if (!searchInputRef.current) return
+
+    const value = filters.get("title:contains") || ""
+    const currentValue = (searchInputRef.current.value || "").trim()
+    if (value !== currentValue) {
+      searchInputRef.current.value = value
+    }
+  }, [filters])
+
   const handleShowHiddenChange = (
     e: React.ChangeEvent<HTMLInputElement>
   ) => {
     const checked = e.target.checked
-    setShowHidden(checked)
-    onFilterChange("showHidden", (params) => {
-      params.delete("hidden")
-      if (!checked) {
-        params.set("hidden", "false")
+    setFilters((prev) => {
+      const next = new URLSearchParams(prev)
+      if (checked) {
+        next.delete("hidden")
+      } else {
+        next.set("hidden", "false")
       }
+      return next
     })
   }
 
-  const [sortOrder, setSortOrder] = useState("-createdAt")
   const handleSortChange = (
     e: React.ChangeEvent<HTMLSelectElement>
   ) => {
     const value = e.target.value
-    setSortOrder(value)
-    onFilterChange("sort", (params) => {
-      params.set("_sort", value)
+    setFilters((prev) => {
+      const next = new URLSearchParams(prev)
+      next.set("_sort", value)
+      return next
     })
   }
 
-  const [selectedTags, setSelectedTags] = useState<string[]>([])
+  const selectedTags = filters.getAll("tags")
   const [tagQuery, setTagQuery] = useState("")
   const [isTagsOpen, setIsTagsOpen] = useState(false)
   const dropdownRef = useRef<HTMLDivElement>(null)
@@ -68,10 +83,11 @@ function NoteFilterForm({
   }, [])
 
   const updateTags = (nextTags: string[]) => {
-    setSelectedTags(nextTags)
-    onFilterChange("tags", (params) => {
-      params.delete("tags")
-      nextTags.forEach((tag) => params.append("tags", tag))
+    setFilters((prev) => {
+      const next = new URLSearchParams(prev)
+      next.delete("tags")
+      nextTags.forEach((tag) => next.append("tags", tag))
+      return next
     })
   }
 
@@ -92,16 +108,17 @@ function NoteFilterForm({
   return (
     <div className="my-4 flex flex-wrap gap-2 items-center">
       <input
+        ref={searchInputRef}
         className="bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-gray-100 placeholder:text-gray-400 border border-transparent dark:border-gray-700 px-3 py-2 rounded-md focus:outline-none focus:ring-2 focus:ring-gray-300 dark:focus:ring-gray-600 transition"
         type="text"
         placeholder="Search"
-        value={search}
+        defaultValue={filters.get("title:contains") || ""}
         onChange={handleSearchChange}
       />
 
       <select
         className="bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-gray-100 border border-transparent dark:border-gray-700 px-3 py-2 rounded-md focus:outline-none focus:ring-2 focus:ring-gray-300 dark:focus:ring-gray-600 transition"
-        value={sortOrder}
+        value={filters.get("_sort") || "-createdAt"}
         onChange={handleSortChange}
       >
         <option value="-createdAt">Новые сверху</option>
@@ -208,7 +225,7 @@ function NoteFilterForm({
       <input
         className="bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-gray-100 placeholder:text-gray-400 border border-transparent dark:border-gray-700 px-3 py-2 rounded-md focus:outline-none focus:ring-2 focus:ring-gray-300 dark:focus:ring-gray-600 transition"
         type="checkbox"
-        checked={showHidden}
+        checked={filters.get("hidden") !== "false"}
         onChange={handleShowHiddenChange}
       />
       Show Hidden

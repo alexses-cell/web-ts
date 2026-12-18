@@ -1,4 +1,4 @@
-import type { Note, NoteDTO, NoteFilters, User} from "./types"
+import type { Note, NoteDTO, User} from "./types"
 import { mapNoteFromDTO } from "./utils"
 
 export const API_URL = import.meta.env.VITE_API_URL
@@ -22,13 +22,19 @@ export type PaginatedNotes = Omit<NotesResponsePaginated, "data"> & {
 export const fetchNotes = async ({
   signal,
   filters,
+  user,
   page,
 }: {
-  filters: NoteFilters
+  filters: URLSearchParams
   signal: AbortSignal
+  user: User
   page: number
 }): Promise<PaginatedNotes> => {
-  const { params, selectedTags } = buildFetchNotesParams({ filters, page })
+  const { params, selectedTags } = buildFetchNotesParams({
+    filters,
+    user,
+    page,
+  })
   const query = params.toString() ? `?${params.toString()}` : ""
 
   if (selectedTags.length === 0) {
@@ -55,16 +61,28 @@ export const fetchNotes = async ({
 
 export function buildFetchNotesParams({
   filters,
+  user,
   page,
 }: {
-  filters: NoteFilters
+  filters: URLSearchParams
+  user: User
   page: number
 }) {
   const params = new URLSearchParams()
-  Object.values(filters).forEach((fn) => fn(params))
 
-  const selectedTags = params.getAll("tags")
-  params.delete("tags")
+  const selectedTags = filters.getAll("tags")
+  filters.forEach((value, key) => {
+    if (key === "tags" || key === "authorId") return
+    const trimmed = value.trim()
+    if (trimmed) {
+      params.set(key, trimmed)
+    }
+  })
+
+  params.set("authorId", user.id)
+  if (!params.has("_sort")) {
+    params.set("_sort", "-createdAt")
+  }
 
   if (selectedTags.length === 0) {
     params.set("_page", String(page))

@@ -1,13 +1,13 @@
 import { memo, useMemo, useRef } from "react"
 import { useInfiniteQuery } from "@tanstack/react-query"
 import { useVirtualizer } from "@tanstack/react-virtual"
-import type { NoteFilters } from "../types.ts"
 import NoteCard from "../components/NoteCard.tsx"
 import { fetchNotes } from "../api.ts"
 import { Link } from "react-router"
+import { useAuthStore } from "../stores/auth.state.ts"
 
 interface Props {
-  filters: NoteFilters
+  filters: URLSearchParams
   onDelete: (id: string) => void
 }
 
@@ -15,28 +15,29 @@ function NotesList({
   filters,
   onDelete: handleDelete,
 }: Props) {
+  const user = useAuthStore((s) => s.user)
   const parentRef = useRef<HTMLDivElement>(null)
 
-  const filterKey = useMemo(() => {
-    const filterParams = new URLSearchParams()
-    Object.values(filters).forEach((fn) => fn(filterParams))
-    return filterParams.toString()
-  }, [filters])
-
-const {
-  isLoading,
-  error,
-  data: notes,
-  fetchNextPage,
-  hasNextPage,
-  isFetchingNextPage,
-} = useInfiniteQuery({
-  queryKey: ["notes", filterKey],
-  queryFn: ({ signal, pageParam = 1 }) =>
-    fetchNotes({ signal, filters, page: pageParam as number }),
-  initialPageParam: 1,
-  getNextPageParam: (lastPage) => lastPage.next,
-})
+  const {
+    isLoading,
+    error,
+    data: notes,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+  } = useInfiniteQuery({
+    queryKey: ["notes", user?.id, filters.toString()],
+    queryFn: ({ signal, pageParam = 1 }) =>
+      fetchNotes({
+        signal,
+        filters,
+        user: user!,
+        page: pageParam as number,
+      }),
+    enabled: !!user,
+    initialPageParam: 1,
+    getNextPageParam: (lastPage) => lastPage.next,
+  })
 
   const allNotes = useMemo(
     () => notes?.pages.flatMap((page) => page.data) ?? [],
@@ -51,7 +52,6 @@ const {
     useFlushSync: false,
   })
 
-  
   if (isLoading) return <div>Loading...</div>
   if (error) return <div>Error: {error.message}</div>
   if (allNotes.length === 0) return <div>Заметки не найдены</div>

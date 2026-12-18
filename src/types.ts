@@ -18,11 +18,6 @@ export interface NoteDTO {
   tags: string[]
 }
 
-export type NoteFilters = Record<
-  string,
-  (params: URLSearchParams) => void
->
-
 export interface User {
   id: string
   email: string
@@ -33,4 +28,3 @@ export interface AuthContextType {
   user: User | null
   setUser: (user: User | null) => void
 }
-

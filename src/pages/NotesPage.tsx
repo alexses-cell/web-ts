@@ -1,6 +1,4 @@
-import { Link } from "react-router"
-import type { NoteFilters } from "../types"
-import { useCallback, useState } from "react"
+import { Link, useSearchParams } from "react-router"
 import NoteFilterForm from "../components/NoteFilterForm"
 import { useAuthStore } from "../stores/auth.state"
 import NotesList from "../components/NotesList"
@@ -21,23 +19,8 @@ export default function NotesPage() {
   const queryClient = useQueryClient()
   const addToast = useToastStore((s) => s.addToast)
 
-  const [filters, setFilters] = useState<NoteFilters>({
-    showHidden: () => {},
-    sort: (params) => {
-      params.set("_sort", "-createdAt")
-    },
-    authorId: (params) => params.set("authorId", user!.id),
-  })
-
-  const handleFilterChange = useCallback(
-  (filter: string, fn: (params: URLSearchParams) => void) => {
-    setFilters((prev) => ({ ...prev, [filter]: fn }))
-  },
-  []
-)
-
+  const [filters, setFilters] = useSearchParams()
   const debouncedFilters = useDebounced(filters, 500)
-
 
   const { data: availableTags = EMPTY_TAGS } = useQuery({
     queryKey: ["tags", user?.id],
@@ -88,8 +71,6 @@ export default function NotesPage() {
     },
   })
 
-
-
   return (
     <>
       <Link
@@ -98,11 +79,12 @@ export default function NotesPage() {
       >
         + Create Note
       </Link>
-      
+
       <NoteFilterForm
-  availableTags={availableTags}
-  onFilterChange={handleFilterChange}
-/>
+        availableTags={availableTags}
+        filters={filters}
+        setFilters={setFilters}
+      />
       <NotesList filters={debouncedFilters} onDelete={handleDeleteNote} />
     </>
   )
