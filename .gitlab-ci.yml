@@ -1,0 +1,14 @@
+image: node:22
+
+stages:
+  - test
+
+test:unit:
+  stage: test
+  cache:
+    paths:
+      - node_modules/
+  script:
+    - npm ci
+    - npx vitest run --project unit --coverage
+  coverage: '/All files[^|]*\|[^|]*\s+([\d\.]+)/'
