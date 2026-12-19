@@ -106,8 +106,8 @@ export default function ChangeNotePage() {
         .split(",")
         .map((tag) => tag.trim())
         .filter((tag) => !!tag),
-  })
-}
+    })
+  }
 
   if (isLoading) return <div className="text-center">Loading...</div>
 
@@ -123,11 +123,14 @@ export default function ChangeNotePage() {
     >
       <div className="w-full">
         <input
-          className="w-full bg-gray-100 dark:bg-gray-800 px-3 py-2 rounded-md text-gray-800 dark:text-gray-100 placeholder:text-gray-400 border border-gray-200 dark:border-gray-700 focus:outline-none focus:ring-2 focus:ring-gray-300 dark:focus:ring-gray-600 transition"          type="text"
+          className="w-full bg-gray-100 dark:bg-gray-800 px-3 py-2 rounded-md text-gray-800 dark:text-gray-100 placeholder:text-gray-400 border border-gray-200 dark:border-gray-700 focus:outline-none focus:ring-2 focus:ring-gray-300 dark:focus:ring-gray-600 transition"
+          type="text"
           placeholder="Title"
           {...register("title", {
             validate: (value: string) => {
-              return value.trim().length > 0 ? true : "Title is required"
+              return (value?.trim().length ?? 0) > 0
+                ? true
+                : "Title is required"
             },
           })}
         />
@@ -138,7 +141,8 @@ export default function ChangeNotePage() {
 
       <div className="w-full">
         <textarea
-          className="w-full bg-gray-100 dark:bg-gray-800 px-3 py-2 rounded-md text-gray-800 dark:text-gray-100 placeholder:text-gray-400 border border-gray-200 dark:border-gray-700 focus:outline-none focus:ring-2 focus:ring-gray-300 dark:focus:ring-gray-600 transition"          placeholder="Content"
+          className="w-full bg-gray-100 dark:bg-gray-800 px-3 py-2 rounded-md text-gray-800 dark:text-gray-100 placeholder:text-gray-400 border border-gray-200 dark:border-gray-700 focus:outline-none focus:ring-2 focus:ring-gray-300 dark:focus:ring-gray-600 transition"
+          placeholder="Content"
           rows={6}
           {...register("content")}
         />
@@ -149,11 +153,12 @@ export default function ChangeNotePage() {
 
       <div className="w-full">
         <input
-          className="w-full bg-gray-100 dark:bg-gray-800 px-3 py-2 rounded-md text-gray-800 dark:text-gray-100 placeholder:text-gray-400 border border-gray-200 dark:border-gray-700 focus:outline-none focus:ring-2 focus:ring-gray-300 dark:focus:ring-gray-600 transition"          type="text"
+          className="w-full bg-gray-100 dark:bg-gray-800 px-3 py-2 rounded-md text-gray-800 dark:text-gray-100 placeholder:text-gray-400 border border-gray-200 dark:border-gray-700 focus:outline-none focus:ring-2 focus:ring-gray-300 dark:focus:ring-gray-600 transition"
+          type="text"
           placeholder="Tags"
           {...register("tags", {
             validate: (value: string) => {
-              const tags = value
+              const tags = (value ?? "")
                 .trim()
                 .split(",")
                 .map((tag) => tag.trim())
@@ -173,7 +178,8 @@ export default function ChangeNotePage() {
       </label>
 
       <button
-        className="w-full bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-gray-100 py-2 rounded-md font-medium hover:bg-gray-200 dark:hover:bg-gray-700 active:bg-gray-300 dark:active:bg-gray-600 disabled:opacity-30 cursor-pointer transition"        type="submit"
+        className="w-full bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-gray-100 py-2 rounded-md font-medium hover:bg-gray-200 dark:hover:bg-gray-700 active:bg-gray-300 dark:active:bg-gray-600 disabled:opacity-30 cursor-pointer transition"
+        type="submit"
         disabled={!isValid || isPending}
       >
         Save note
