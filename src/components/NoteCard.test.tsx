@@ -42,7 +42,7 @@ describe("NoteCard", () => {
     renderCard(note)
 
     expect(screen.getByText("Test Note")).toBeInTheDocument()
-    expect(screen.getByText(note.createdAt.toLocaleDateString())).toBeInTheDocument()
+    expect(screen.getByText(/15\.01\.2026/)).toBeInTheDocument()
     expect(screen.getByText("react")).toBeInTheDocument()
     expect(screen.getByText("vitest")).toBeInTheDocument()
     expect(screen.getByRole("link", { name: "Edit" })).toHaveAttribute(
@@ -65,18 +65,21 @@ describe("NoteCard", () => {
     const user = userEvent.setup()
     renderCard()
 
-    const starBtn = screen.getByRole("button", { name: "☆" })
+    const starBtn = screen.getByTestId("favorite-btn-1")
     await user.click(starBtn)
 
     expect(useFavoritesStore.getState().noteIds).toContain("1")
-    expect(screen.getByRole("button", { name: "⭐" })).toBeInTheDocument()
+    expect(starBtn).toHaveTextContent("⭐")
+    expect(starBtn).toHaveAttribute("aria-label", "Удалить из избранного")
     expect(useToastStore.getState().toasts.at(-1)?.message).toBe(
       'Заметка "Test Note" добавлена в избранное'
     )
 
-    await user.click(screen.getByRole("button", { name: "⭐" }))
+    await user.click(starBtn)
 
     expect(useFavoritesStore.getState().noteIds).not.toContain("1")
+    expect(starBtn).toHaveTextContent("☆")
+    expect(starBtn).toHaveAttribute("aria-label", "Добавить в избранное")
     expect(useToastStore.getState().toasts.at(-1)?.message).toBe(
       'Заметка "Test Note" удалена из избранного'
     )

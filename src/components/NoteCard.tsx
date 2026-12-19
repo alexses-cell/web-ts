@@ -9,16 +9,14 @@ interface Props {
   onDelete: (id: string) => void
 }
 
-function NoteCard({
-  note,
-  onDelete,
-}: Props) {
+const localeRu = new Intl.Locale("ru-RU")
+
+function NoteCard({ note, onDelete }: Props) {
   const handleDelete = (e: React.MouseEvent) => {
     e.preventDefault()
     e.stopPropagation()
-    
-    onDelete(note.id) 
-    
+
+    onDelete(note.id)
   }
 
   const toggleFavorite = useFavoritesStore((s) => s.toggleFavorite)
@@ -32,11 +30,13 @@ function NoteCard({
       }`}
     >
       <div className="flex flex-col justify-between gap-2">
-        <h2 className="text-sm text-gray-700 dark:text-gray-300 mt-1">{note.title}</h2>
+        <h2 className="text-sm text-gray-700 dark:text-gray-300 mt-1">
+          {note.title}
+        </h2>
 
-        <div className="flex gap-2 items-center">
+        <div className="flex gap-2 items-center flex-wrap">
           <p className="text-sm text-gray-500 dark:text-gray-400">
-            {note.createdAt.toLocaleDateString()}
+            {note.createdAt.toLocaleString(localeRu)}
           </p>
 
           {note.tags.map((tag) => (
@@ -51,6 +51,11 @@ function NoteCard({
       </div>
       <div className="flex flex-col items-end justify-between gap-1">
         <button
+          type="button"
+          data-testid={`favorite-btn-${note.id}`}
+          aria-label={
+            isFavorite ? "Удалить из избранного" : "Добавить в избранное"
+          }
           className="hover:cursor-pointer text-lg leading-none"
           onClick={(e) => {
             e.preventDefault()

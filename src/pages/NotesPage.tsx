@@ -1,14 +1,21 @@
+import { useMemo } from "react"
 import { Link, useSearchParams } from "react-router"
 import NoteFilterForm from "../components/NoteFilterForm"
 import { useAuthStore } from "../stores/auth.state"
 import NotesList from "../components/NotesList"
 import {
+  useInfiniteQuery,
   useMutation,
   useQuery,
   useQueryClient,
   type InfiniteData,
 } from "@tanstack/react-query"
-import { deleteNote, fetchTags, type PaginatedNotes } from "../api"
+import {
+  deleteNote,
+  fetchNotes,
+  fetchTags,
+  type PaginatedNotes,
+} from "../api"
 import { useToastStore } from "../stores/toast.state"
 import useDebounced from "../hooks/use-debounced"
 
@@ -28,6 +35,32 @@ export default function NotesPage() {
     enabled: !!user,
     staleTime: 1000 * 60 * 5,
   })
+
+  const {
+    isLoading,
+    error,
+    data: notes,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+  } = useInfiniteQuery({
+    queryKey: ["notes", user?.id, debouncedFilters.toString()],
+    queryFn: ({ signal, pageParam = 1 }) =>
+      fetchNotes({
+        signal,
+        filters: debouncedFilters,
+        user: user!,
+        page: pageParam as number,
+      }),
+    enabled: !!user,
+    initialPageParam: 1,
+    getNextPageParam: (lastPage) => lastPage.next,
+  })
+
+  const allNotes = useMemo(
+    () => notes?.pages.flatMap((page) => page.data) ?? [],
+    [notes]
+  )
 
   const { mutate: handleDeleteNote } = useMutation({
     mutationFn: deleteNote,
@@ -85,7 +118,15 @@ export default function NotesPage() {
         filters={filters}
         setFilters={setFilters}
       />
-      <NotesList filters={debouncedFilters} onDelete={handleDeleteNote} />
+      <NotesList
+        notes={allNotes}
+        isLoading={isLoading}
+        error={error}
+        hasNextPage={hasNextPage}
+        isFetchingNextPage={isFetchingNextPage}
+        fetchNextPage={fetchNextPage}
+        onDelete={handleDeleteNote}
+      />
     </>
   )
 }
